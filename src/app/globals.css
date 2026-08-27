@@ -1,0 +1,522 @@
+@import "tailwindcss";
+
+/* ============================================================
+   LIQUID-YIELD DESIGN SYSTEM v2.0
+   Spatial Editorial + Solana High-Frequency Trading Engine
+   Geist Sans + Geist Mono · Electric Violet Accent · Deep Midnight
+   ============================================================ */
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  /* ── Backgrounds & Canvas (Marketing) ── */
+  --canvas-sky-top: #d8e5f8;
+  --canvas-sky-mid: #ebf3fe;
+  --canvas-sky-bottom: #f8fafc;
+  --canvas-midnight: #13101e;
+  --canvas-midnight-elevated: #1b162b;
+
+  /* ── Core Surfaces ── */
+  --background: #09090b;
+  --surface: #18181b;
+  --surface-elevated: #27272a;
+  --surface-hover: #3f3f46;
+  --surface-white: #ffffff;
+  --surface-subtle-light: #f4f6f9;
+  --surface-lavender: #f5f3ff;
+
+  /* ── Borders ── */
+  --border: #27272a;
+  --border-subtle: #1e1e22;
+  --border-light: rgba(0, 0, 0, 0.08);
+  --border-accent: rgba(124, 58, 237, 0.3);
+  --border-violet-glow: rgba(139, 92, 246, 0.4);
+
+  /* ── Text ── */
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-tertiary: #71717a;
+  --text-primary-light: #09090b;
+  --text-secondary-light: #52525b;
+  --text-tertiary-light: #94a3b8;
+
+  /* ── Brand Accents (Electric Violet / Lilac) ── */
+  --accent: #8b5cf6;
+  --accent-hover: #7c3aed;
+  --accent-violet-50: #f5f3ff;
+  --accent-violet-100: #ede9fe;
+  --accent-violet-200: #ddd6fe;
+  --accent-violet-400: #a78bfa;
+  --accent-violet-500: #8b5cf6;
+  --accent-violet-600: #7c3aed;
+  --accent-violet-700: #6d28d9;
+  --accent-muted: rgba(124, 58, 237, 0.12);
+  --accent-glow: rgba(124, 58, 237, 0.35);
+
+  /* ── Semantic ── */
+  --success: #10b981;
+  --success-muted: rgba(16, 185, 129, 0.12);
+  --warning: #f59e0b;
+  --warning-muted: rgba(245, 158, 11, 0.12);
+  --danger: #ef4444;
+  --danger-muted: rgba(239, 68, 68, 0.12);
+  --yield: #10b981;
+  --yield-muted: rgba(16, 185, 129, 0.12);
+  --yield-glow: rgba(16, 185, 129, 0.25);
+
+  /* ── Chart ── */
+  --chart-up: #10b981;
+  --chart-down: #ef4444;
+
+  /* ── Typography ── */
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Mono", monospace;
+
+  /* ── Radius ── */
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-2xl: 24px;
+  --radius-3xl: 32px;
+  --radius-full: 9999px;
+
+  /* ── Multi-Layer Spatial Shadows ── */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.12);
+  --shadow-browser: 0 20px 50px -15px rgba(15, 23, 42, 0.12), 0 0 1px 1px rgba(15, 23, 42, 0.05), 0 50px 100px -20px rgba(15, 23, 42, 0.16);
+  --shadow-phone: 0 25px 50px -12px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(0, 0, 0, 0.15);
+  --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.06), 0 0 1px 1px rgba(15, 23, 42, 0.04);
+  --shadow-violet-glow: 0 12px 28px -6px rgba(124, 58, 237, 0.4);
+  --shadow-glow: 0 0 24px var(--accent-glow);
+
+  /* ── Motion Timings & Curves ── */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --duration-slow: 450ms;
+  --duration-hero: 800ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-premium: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Tailwind theme extension ── */
+@theme {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover: var(--surface-hover);
+  --color-surface-white: var(--surface-white);
+  --color-surface-subtle-light: var(--surface-subtle-light);
+  --color-surface-lavender: var(--surface-lavender);
+  
+  --color-canvas-sky-top: var(--canvas-sky-top);
+  --color-canvas-sky-mid: var(--canvas-sky-mid);
+  --color-canvas-sky-bottom: var(--canvas-sky-bottom);
+  --color-canvas-midnight: var(--canvas-midnight);
+  --color-canvas-midnight-elevated: var(--canvas-midnight-elevated);
+
+  --color-border: var(--border);
+  --color-border-subtle: var(--border-subtle);
+  --color-border-light: var(--border-light);
+  --color-border-accent: var(--border-accent);
+  
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-tertiary: var(--text-tertiary);
+  --color-text-primary-light: var(--text-primary-light);
+  --color-text-secondary-light: var(--text-secondary-light);
+  --color-text-tertiary-light: var(--text-tertiary-light);
+
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-violet-50: var(--accent-violet-50);
+  --color-accent-violet-100: var(--accent-violet-100);
+  --color-accent-violet-200: var(--accent-violet-200);
+  --color-accent-violet-400: var(--accent-violet-400);
+  --color-accent-violet-500: var(--accent-violet-500);
+  --color-accent-violet-600: var(--accent-violet-600);
+  --color-accent-violet-700: var(--accent-violet-700);
+  --color-accent-muted: var(--accent-muted);
+  
+  --color-success: var(--success);
+  --color-success-muted: var(--success-muted);
+  --color-warning: var(--warning);
+  --color-warning-muted: var(--warning-muted);
+  --color-danger: var(--danger);
+  --color-danger-muted: var(--danger-muted);
+  --color-yield: var(--yield);
+  --color-yield-muted: var(--yield-muted);
+
+  --color-chart-up: var(--chart-up);
+  --color-chart-down: var(--chart-down);
+
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-mono);
+
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-xl);
+  --radius-2xl: var(--radius-2xl);
+  --radius-3xl: var(--radius-3xl);
+  --radius-full: var(--radius-full);
+}
+
+/* ============================================================
+   BASE STYLES
+   ============================================================ */
+
+html {
+  background-color: #09090b;
+  color-scheme: dark light;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  background-color: #09090b;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+/* ── Scrollbar ── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(124, 58, 237, 0.2);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(124, 58, 237, 0.4);
+}
+
+/* ============================================================
+   CUSTOM DESIGN SYSTEM UTILITIES
+   ============================================================ */
+
+/* ── Hero Dual-Tone Gradient Text ── */
+.text-hero-gradient {
+  background: linear-gradient(135deg, #7c3aed 0%, #9333ea 40%, #c084fc 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-silver-gradient {
+  background: linear-gradient(180deg, #ffffff 0%, #a1a1aa 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.text-lavender-gradient {
+  background: linear-gradient(135deg, #ede9fe 0%, #c4b5fd 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ── Spatial Drop Shadows ── */
+.shadow-browser-floating {
+  box-shadow: 
+    0 20px 50px -15px rgba(15, 23, 42, 0.12),
+    0 0 1px 1px rgba(15, 23, 42, 0.05),
+    0 50px 100px -20px rgba(15, 23, 42, 0.16);
+}
+
+.shadow-phone-hardware {
+  box-shadow:
+    0 25px 50px -12px rgba(0, 0, 0, 0.35),
+    0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+.shadow-violet-glow {
+  box-shadow: 0 12px 28px -6px rgba(124, 58, 237, 0.4);
+}
+
+.shadow-yield-glow {
+  box-shadow: 0 0 20px rgba(16, 185, 129, 0.25);
+}
+
+/* ── Hyper-Realistic Apple Liquid Glass (Zero JS, Hardware Accelerated) ── */
+.liquid-glass {
+  position: relative;
+  background: radial-gradient(
+    140% 120% at 50% 0%,
+    rgba(255, 255, 255, 0.88) 0%,
+    rgba(255, 255, 255, 0.52) 55%,
+    rgba(240, 246, 255, 0.68) 100%
+  );
+  backdrop-filter: blur(28px) saturate(220%) contrast(106%) brightness(104%);
+  -webkit-backdrop-filter: blur(28px) saturate(220%) contrast(106%) brightness(104%);
+  border: 1px solid rgba(255, 255, 255, 0.82);
+  box-shadow:
+    0 20px 48px -12px rgba(15, 23, 42, 0.10),
+    0 4px 16px -2px rgba(124, 58, 237, 0.06),
+    0 1px 2px 0 rgba(0, 0, 0, 0.04),
+    /* Top meniscus light reflection */
+    inset 0 2px 2px 0 rgba(255, 255, 255, 0.98),
+    /* Bottom internal refraction */
+    inset 0 -1.5px 2px 0 rgba(255, 255, 255, 0.50),
+    /* Left chromatic violet dispersion */
+    inset 2px 0 3px 0 rgba(192, 132, 252, 0.30),
+    /* Right chromatic sky-cyan dispersion */
+    inset -2px 0 3px 0 rgba(96, 165, 250, 0.30);
+  transform: translateZ(0);
+}
+
+/* Fluid Liquid Specular Sheen Overlay */
+.liquid-glass::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.75) 0%,
+    rgba(255, 255, 255, 0.15) 60%,
+    transparent 100%
+  );
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Subtle continuous ambient refraction sweep */
+.liquid-glass-shimmer {
+  background-image: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 30%,
+    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.05) 70%,
+    transparent 100%
+  );
+  background-size: 250% 100%;
+  animation: liquid-sweep 10s ease-in-out infinite;
+}
+
+@keyframes liquid-sweep {
+  0% { background-position: 250% 0; }
+  50% { background-position: -50% 0; }
+  100% { background-position: 250% 0; }
+}
+
+.liquid-glass-dark {
+  position: relative;
+  background: radial-gradient(
+    140% 120% at 50% 0%,
+    rgba(28, 25, 42, 0.85) 0%,
+    rgba(18, 16, 28, 0.65) 60%,
+    rgba(14, 12, 22, 0.80) 100%
+  );
+  backdrop-filter: blur(28px) saturate(200%) brightness(108%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%) brightness(108%);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 24px 48px -15px rgba(0, 0, 0, 0.6),
+    0 4px 16px 0 rgba(124, 58, 237, 0.15),
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -1.5px 2px 0 rgba(0, 0, 0, 0.5),
+    inset 2px 0 3px 0 rgba(192, 132, 252, 0.15),
+    inset -2px 0 3px 0 rgba(56, 189, 248, 0.15);
+  transform: translateZ(0);
+}
+
+/* Liquid interactive pill button state */
+.liquid-pill {
+  background: rgba(255, 255, 255, 0.45);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow:
+    0 2px 8px -1px rgba(15, 23, 42, 0.05),
+    inset 0 1px 1px 0 rgba(255, 255, 255, 0.9);
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.liquid-pill:hover {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(255, 255, 255, 0.95);
+  box-shadow:
+    0 4px 14px -2px rgba(124, 58, 237, 0.12),
+    inset 0 1.5px 1.5px 0 rgba(255, 255, 255, 1);
+  transform: translateY(-0.5px);
+}
+
+/* ── Interactive Liquid Nav Glass Capsule with Specular Glint Animation ── */
+.liquid-nav-pill {
+  position: relative;
+  transition: all 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  border-radius: 9999px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.liquid-nav-pill::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 100% at 50% 0%,
+    rgba(255, 255, 255, 0.92) 0%,
+    rgba(255, 255, 255, 0.55) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1.5px 1px 0 rgba(255, 255, 255, 1),
+    inset 0 -1px 1px 0 rgba(255, 255, 255, 0.4),
+    0 4px 14px -2px rgba(124, 58, 237, 0.14);
+  opacity: 0;
+  transform: scale(0.92);
+  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: -1;
+}
+
+.liquid-nav-pill:hover::after {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.liquid-nav-pill::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -120%;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.8) 50%,
+    transparent 100%
+  );
+  transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.liquid-nav-pill:hover::before {
+  transform: translateX(240%);
+}
+
+/* ── Seamless Infinite Marquee Animation (Scrolls Left) ── */
+@keyframes marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee 24s linear infinite;
+}
+
+.animate-marquee:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .liquid-glass {
+    background: rgba(255, 255, 255, 0.98);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+  }
+  .liquid-glass-dark {
+    background: rgba(18, 16, 27, 0.98);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .liquid-glass-shimmer {
+    animation: none !important;
+  }
+}
+
+/* ── Glass Glare Shimmer ── */
+.glass-glare {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.08) 40%,
+    rgba(255, 255, 255, 0.2) 50%,
+    rgba(255, 255, 255, 0.08) 60%,
+    transparent 80%
+  );
+  background-size: 200% 100%;
+  animation: glare-sweep 8s ease-in-out infinite;
+}
+
+@keyframes glare-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── Rotating Badge Stamp Keyframe ── */
+@keyframes spin-slow {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-spin-slow {
+  animation: spin-slow 24s linear infinite;
+}
+
+@keyframes pulse-subtle {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.88;
+    transform: scale(0.98);
+  }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 4s ease-in-out infinite;
+}
+
+/* ── Tabular Figures for Financial Telemetry ── */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── A11y Reduced Motion ── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .animate-spin-slow,
+  .glass-glare,
+  .animate-pulse-subtle {
+    animation: none !important;
+  }
+}
