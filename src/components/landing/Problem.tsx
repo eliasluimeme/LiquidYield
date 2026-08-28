@@ -146,41 +146,36 @@ export function Problem() {
           <div className="lg:col-span-6 relative w-full flex items-center justify-center overflow-hidden py-4 sm:py-0">
             <div className="relative w-[560px] h-[340px] flex items-center justify-center select-none scale-[0.62] min-[400px]:scale-[0.74] min-[500px]:scale-[0.88] sm:scale-100 origin-center my-[-45px] min-[400px]:my-[-30px] sm:my-0">
               {/* Background SVG Fluid Conduits (Aligned precisely with capsule ports) */}
-              <svg
+              {/* <svg
                 viewBox="0 0 560 340"
                 className="absolute inset-0 w-full h-full overflow-visible pointer-events-none"
                 fill="none"
               >
                 <defs>
-                  {/* Upper Fluid Gradient (Amber / Emerald) */}
                   <linearGradient id="streamUpperPerfect" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.9" />
                     <stop offset="45%" stopColor="#F59E0B" stopOpacity="0.95" />
                     <stop offset="100%" stopColor="#10B981" stopOpacity="0.95" />
                   </linearGradient>
 
-                  {/* Lower Fluid Gradient (Blue / Cyan) */}
                   <linearGradient id="streamLowerPerfect" x1="0%" y1="0%" x2="100%" y2="0%">
                     <stop offset="0%" stopColor="#8B5CF6" stopOpacity="0.9" />
                     <stop offset="50%" stopColor="#3B82F6" stopOpacity="0.95" />
                     <stop offset="100%" stopColor="#06B6D4" stopOpacity="0.95" />
                   </linearGradient>
 
-                  {/* Vertical Feeder Gradient */}
                   <linearGradient id="feederVerticalGrad" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stopColor="#F59E0B" stopOpacity="0.9" />
                     <stop offset="50%" stopColor="#10B981" stopOpacity="1" />
                     <stop offset="100%" stopColor="#3B82F6" stopOpacity="0.9" />
                   </linearGradient>
 
-                  {/* Frosted Outer Tube Stroke */}
                   <linearGradient id="pipeCasingPerfect" x1="0%" y1="0%" x2="0%" y2="100%">
                     <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0.95" />
                     <stop offset="100%" stopColor="#E2E8F0" stopOpacity="0.6" />
                   </linearGradient>
                 </defs>
 
-                {/* ── 1. FROSTED CASING RAILS (Passes through capsule centers: Top y=35, Bottom y=305) ── */}
                 <path
                   d="M 135 170 C 175 170, 195 35, 280 35 C 365 35, 385 170, 425 170"
                   stroke="url(#pipeCasingPerfect)"
@@ -196,7 +191,6 @@ export function Problem() {
                   className="filter drop-shadow-xs"
                 />
 
-                {/* Vertical Feeder Stream Rails into Center Reactor */}
                 <line
                   x1="280"
                   y1="54"
@@ -216,7 +210,6 @@ export function Problem() {
                   strokeLinecap="round"
                 />
 
-                {/* ── 2. ANIMATED PULSING LIQUID STREAMS ── */}
                 <motion.path
                   d="M 135 170 C 175 170, 195 35, 280 35 C 365 35, 385 170, 425 170"
                   stroke="url(#streamUpperPerfect)"
@@ -236,7 +229,6 @@ export function Problem() {
                   transition={{ duration: 2.4, repeat: Infinity, ease: "linear" }}
                 />
 
-                {/* Animated Vertical Inflow Streams into Center Reactor */}
                 <motion.line
                   x1="280"
                   y1="54"
@@ -261,7 +253,7 @@ export function Problem() {
                   animate={{ strokeDashoffset: -24 }}
                   transition={{ duration: 1.2, repeat: Infinity, ease: "linear" }}
                 />
-              </svg>
+              </svg> */}
 
               {/* ── 1. INBOUND COLLATERAL CAPSULE (LEFT: Right edge at x=135, y=170) ── */}
               <div className="absolute left-0 top-1/2 -translate-y-1/2 z-20">

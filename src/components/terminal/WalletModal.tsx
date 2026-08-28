@@ -6,6 +6,30 @@ import { useWalletInfo } from "@/lib/hooks/useWalletInfo";
 import { X, ArrowRight, ShieldCheck, SignOut, Copy, Check } from "@phosphor-icons/react";
 import type { WalletName } from "@solana/wallet-adapter-base";
 
+const POPULAR_WALLETS = [
+  {
+    name: "Phantom",
+    desc: "Solana's most popular crypto wallet",
+    url: "https://phantom.app/",
+    iconBg: "bg-purple-600",
+    letter: "👻",
+  },
+  {
+    name: "Solflare",
+    desc: "High security non-custodial wallet",
+    url: "https://solflare.com/",
+    iconBg: "bg-orange-500",
+    letter: "☀️",
+  },
+  {
+    name: "Backpack",
+    desc: "Next-gen xNFT & trading wallet",
+    url: "https://backpack.app/",
+    iconBg: "bg-red-500",
+    letter: "🎒",
+  },
+];
+
 export function WalletModal() {
   const isWalletModalOpen = useUIStore((s) => s.isWalletModalOpen);
   const setWalletModalOpen = useUIStore((s) => s.setWalletModalOpen);
@@ -27,30 +51,78 @@ export function WalletModal() {
 
   const [connectingTo, setConnectingTo] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   if (!isWalletModalOpen) return null;
 
-  const WALLET_DOWNLOADS: Record<string, string> = {
-    Phantom: "https://phantom.app/",
-    Solflare: "https://solflare.com/",
-    Backpack: "https://backpack.app/",
-    Ledger: "https://www.ledger.com/",
-  };
-
   const handleSelectWallet = async (name: WalletName, isDetected: boolean, adapterUrl?: string) => {
     setConnectingTo(name);
+    setErrorMessage(null);
+
+    if (!isDetected) {
+      const targetUrl = adapterUrl || POPULAR_WALLETS.find((p) => p.name === name)?.url || "https://phantom.app/";
+      window.open(targetUrl, "_blank", "noopener,noreferrer");
+      setConnectingTo(null);
+      return;
+    }
+
     try {
-      if (!isDetected) {
-        const targetUrl = adapterUrl || WALLET_DOWNLOADS[name] || "https://phantom.app/";
-        window.open(targetUrl, "_blank", "noopener,noreferrer");
-        setConnectingTo(null);
-        return;
-      }
+      const nameLower = name.toLowerCase();
+      const targetWallet = wallets.find(
+        (w) => w.adapter.name.toLowerCase() === name.toLowerCase()
+      );
+
+      // Select wallet in adapter context
       select(name);
-      setTimeout(() => {
-        setConnectingTo(null);
-      }, 1500);
-    } catch {
+
+      let connectedSuccessfully = false;
+
+      // 1. Try native provider first for maximum extension popup reliability
+      if (nameLower.includes("phantom") && typeof window !== "undefined") {
+        const phantomProvider = (window as any).phantom?.solana || (window as any).solana;
+        if (phantomProvider?.isPhantom) {
+          try {
+            await phantomProvider.connect();
+            connectedSuccessfully = true;
+          } catch (e: any) {
+            console.warn("[WalletModal] Native phantom connect attempt:", e);
+          }
+        }
+      } else if (nameLower.includes("solflare") && typeof window !== "undefined") {
+        const solflareProvider = (window as any).solflare;
+        if (solflareProvider?.isSolflare) {
+          try {
+            await solflareProvider.connect();
+            connectedSuccessfully = true;
+          } catch (e: any) {
+            console.warn("[WalletModal] Native solflare connect attempt:", e);
+          }
+        }
+      }
+
+      // 2. If not already connected via native provider, invoke adapter connect
+      if (!connectedSuccessfully && targetWallet?.adapter) {
+        await targetWallet.adapter.connect();
+      }
+
+      setWalletModalOpen(false);
+    } catch (err: any) {
+      console.warn("[WalletModal] Connection error:", err?.name, err?.message);
+      if (
+        err?.code === 4001 ||
+        err?.name === "WalletWindowClosedError" ||
+        err?.message?.includes("User rejected")
+      ) {
+        setErrorMessage("Connection cancelled by user");
+      } else if (
+        err?.name === "WalletConnectionError" ||
+        err?.message?.includes("Unexpected error")
+      ) {
+        setErrorMessage("Please unlock your Phantom extension in browser and try again");
+      } else {
+        setErrorMessage(err?.message || "Failed to connect to wallet");
+      }
+    } finally {
       setConnectingTo(null);
     }
   };
@@ -68,14 +140,37 @@ export function WalletModal() {
     }
   };
 
-  // Filter to show detected/installed wallets first, then others
-  const detectedWallets = wallets.filter(
-    (w) => w.readyState === "Installed"
-  );
-  const otherWallets = wallets.filter(
-    (w) => w.readyState !== "Installed"
-  );
-  const sortedWallets = [...detectedWallets, ...otherWallets];
+  // Build unified wallet list with standard discovery
+  const displayWallets = POPULAR_WALLETS.map((kw) => {
+    const detected = wallets.find((w) => w.adapter.name.toLowerCase() === kw.name.toLowerCase());
+    return {
+      name: (detected?.adapter.name || kw.name) as WalletName,
+      desc: kw.desc,
+      url: kw.url,
+      icon: detected?.adapter.icon,
+      iconBg: kw.iconBg,
+      letter: kw.letter,
+      isDetected: detected ? detected.readyState === "Installed" : false,
+    };
+  });
+
+  // Additional detected standard wallets (Coinbase, Brave, Nightly, etc.)
+  const additionalWallets = wallets
+    .filter((w) => !POPULAR_WALLETS.some((kw) => kw.name.toLowerCase() === w.adapter.name.toLowerCase()))
+    .map((w) => ({
+      name: w.adapter.name as WalletName,
+      desc: "Solana Wallet Standard",
+      url: w.adapter.url || "https://solana.com",
+      icon: w.adapter.icon,
+      iconBg: "bg-zinc-800",
+      letter: "⚡",
+      isDetected: w.readyState === "Installed",
+    }));
+
+  const allWallets = [...displayWallets, ...additionalWallets].sort((a, b) => {
+    if (a.isDetected === b.isDetected) return 0;
+    return a.isDetected ? -1 : 1;
+  });
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 backdrop-blur-xs p-4 animate-fadeIn select-none font-sans">
@@ -180,82 +275,67 @@ export function WalletModal() {
         ) : (
           /* State 2: Wallet Selection List */
           <div className="space-y-1.5">
-            {sortedWallets.length === 0 ? (
-              <div className="py-6 text-center space-y-2">
-                <p className="text-sm text-zinc-400">No wallets detected</p>
-                <p className="text-xs text-zinc-600">
-                  Install{" "}
-                  <a
-                    href="https://phantom.app/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-violet-400 hover:underline"
-                  >
-                    Phantom
-                  </a>{" "}
-                  or{" "}
-                  <a
-                    href="https://solflare.com/"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-violet-400 hover:underline"
-                  >
-                    Solflare
-                  </a>{" "}
-                  to connect.
-                </p>
+            {errorMessage && (
+              <div className="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-300 text-xs font-mono flex items-center justify-between">
+                <span>{errorMessage}</span>
+                <button
+                  type="button"
+                  onClick={() => setErrorMessage(null)}
+                  className="text-rose-400 hover:text-white"
+                >
+                  <X size={12} />
+                </button>
               </div>
-            ) : (
-              sortedWallets.map((w) => {
-                const isDetected = w.readyState === "Installed";
-                const isConnectingThis = connectingTo === w.adapter.name || (connecting && connectingTo === w.adapter.name);
+            )}
 
-                return (
-                  <button
-                    key={w.adapter.name}
-                    type="button"
-                    onClick={() => handleSelectWallet(w.adapter.name as WalletName, isDetected, w.adapter.url)}
-                    disabled={!!connectingTo}
-                    className="w-full p-2.5 rounded-xl bg-[#14151D] hover:bg-[#1A1C26] border border-white/[0.04] hover:border-violet-500/40 flex items-center justify-between text-left transition-all cursor-pointer group disabled:opacity-50"
-                  >
-                    <div className="flex items-center gap-3">
-                      {w.adapter.icon ? (
-                        <img
-                          src={w.adapter.icon}
-                          alt={w.adapter.name}
-                          className="w-8 h-8 rounded-xl shadow-md"
-                        />
-                      ) : (
-                        <div className="w-8 h-8 rounded-xl bg-zinc-800 flex items-center justify-center text-sm shadow-md">
-                          🔗
-                        </div>
-                      )}
-                      <div>
-                        <div className="text-xs font-bold text-white group-hover:text-violet-300 transition-colors flex items-center gap-1.5">
-                          <span>{w.adapter.name}</span>
-                          {isDetected && (
-                            <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400">
-                              Detected
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[10px] text-zinc-500">
-                          {isDetected ? "Ready to connect" : "Not installed"}
-                        </div>
+            {allWallets.map((w) => {
+              const isConnectingThis = connectingTo === w.name || (connecting && walletName === w.name);
+
+              return (
+                <button
+                  key={w.name}
+                  type="button"
+                  onClick={() => handleSelectWallet(w.name, w.isDetected, w.url)}
+                  disabled={!!connectingTo}
+                  className="w-full p-2.5 rounded-xl bg-[#14151D] hover:bg-[#1A1C26] border border-white/[0.04] hover:border-violet-500/40 flex items-center justify-between text-left transition-all cursor-pointer group disabled:opacity-50"
+                >
+                  <div className="flex items-center gap-3">
+                    {w.icon ? (
+                      <img
+                        src={w.icon}
+                        alt={w.name}
+                        className="w-8 h-8 rounded-xl shadow-md"
+                      />
+                    ) : (
+                      <div className={`w-8 h-8 rounded-xl ${w.iconBg} flex items-center justify-center text-sm shadow-md`}>
+                        {w.letter}
+                      </div>
+                    )}
+                    <div>
+                      <div className="text-xs font-bold text-white group-hover:text-violet-300 transition-colors flex items-center gap-1.5">
+                        <span>{w.name}</span>
+                        {w.isDetected && (
+                          <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-emerald-500/10 text-emerald-400">
+                            Detected
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-zinc-500">
+                        {w.isDetected ? "Ready to connect" : "Not installed — click to get"}
                       </div>
                     </div>
+                  </div>
 
-                    <div className="text-zinc-500 group-hover:text-violet-400 transition-colors">
-                      {isConnectingThis ? (
-                        <span className="w-3.5 h-3.5 rounded-full border-2 border-violet-400 border-t-transparent animate-spin inline-block" />
-                      ) : (
-                        <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
-                      )}
-                    </div>
-                  </button>
-                );
-              })
-            )}
+                  <div className="text-zinc-500 group-hover:text-violet-400 transition-colors">
+                    {isConnectingThis ? (
+                      <span className="w-3.5 h-3.5 rounded-full border-2 border-violet-400 border-t-transparent animate-spin inline-block" />
+                    ) : (
+                      <ArrowRight size={14} className="group-hover:translate-x-0.5 transition-transform" />
+                    )}
+                  </div>
+                </button>
+              );
+            })}
 
             <div className="pt-2 text-center text-[10px] text-zinc-500 font-mono flex items-center justify-center gap-1">
               <ShieldCheck size={13} className="text-emerald-400 shrink-0" />

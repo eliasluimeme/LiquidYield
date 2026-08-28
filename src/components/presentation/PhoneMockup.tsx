@@ -11,6 +11,7 @@ import {
   Vault,
   Sparkle,
 } from "@phosphor-icons/react";
+import { LiquidDropLogo } from "@/components/brand/LiquidDropLogo";
 
 export interface PhoneMockupProps {
   step?: 1 | 2 | 3;
@@ -89,10 +90,7 @@ export function PhoneMockup({
           {/* 1. Header Terminal Brand & Live Pair Selector */}
           <div className="flex items-center justify-between pb-1.5 sm:pb-2 border-b border-white/10">
             <div className="flex items-center gap-1.5 sm:gap-2">
-              <div className="relative flex h-5.5 w-5.5 sm:h-6 sm:w-6 items-center justify-center rounded-full bg-gradient-to-tr from-violet-600 via-purple-600 to-indigo-500 text-white shadow-md ring-1 ring-white/40 shrink-0">
-                <Lightning size={11} weight="fill" />
-                <span className="pointer-events-none absolute top-0.5 left-0.5 w-1.5 h-0.5 rounded-full bg-white/70 rotate-[-25deg] blur-[0.3px]" />
-              </div>
+              <LiquidDropLogo size={22} />
               <div className="flex flex-col justify-center">
                 <div className="flex items-center gap-1.5 leading-none">
                   <span className="text-xs sm:text-sm font-black tracking-tight text-white">

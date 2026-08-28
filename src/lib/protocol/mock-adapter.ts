@@ -149,19 +149,33 @@ function simulatePriceChange(basePrice: number): number {
   return Math.max(0.000001, basePrice + change);
 }
 
+import { getPriceFeed, type SupportedTimeframe } from "@/lib/services/price-feed";
+
 // ── Mock Adapter Implementation ──
 class MockAdapter implements ProtocolAdapter {
   private markets: Market[] = DEFAULT_MARKETS.map((m) => ({ ...m }));
   private priceInterval: ReturnType<typeof setInterval> | null = null;
+  private unsubscribePriceFeed: (() => void) | null = null;
 
   constructor() {
-    // Simulate price updates
     if (typeof window !== "undefined") {
-      this.priceInterval = setInterval(() => {
-        this.markets = this.markets.map((m) => ({
-          ...m,
-          price: simulatePriceChange(m.price),
-        }));
+      const priceFeed = getPriceFeed();
+
+      // Subscribe to live multi-source price feed updates
+      this.unsubscribePriceFeed = priceFeed.subscribeTickers((ticker) => {
+        this.markets = this.markets.map((m) => {
+          if (m.id === ticker.marketId) {
+            return {
+              ...m,
+              price: ticker.price,
+              change24h: ticker.change24h,
+              high24h: ticker.high24h,
+              low24h: ticker.low24h,
+              volume24h: ticker.volume24h,
+            };
+          }
+          return m;
+        });
 
         // Update active orders current prices and live yield
         mockOrders = mockOrders.map((order) => {
@@ -169,9 +183,7 @@ class MockAdapter implements ProtocolAdapter {
             return order;
           }
 
-          const market = this.markets.find((m) => m.id === order.marketId);
-          if (market) {
-            // Live micro compounding accrual
+          if (order.marketId === ticker.marketId) {
             const daysActive = Math.max(0.01, (Date.now() - order.createdAt.getTime()) / 86_400_000);
             const dailyYield = (order.amount * order.estimatedApy) / 365;
             const grossYield = dailyYield * daysActive;
@@ -179,7 +191,7 @@ class MockAdapter implements ProtocolAdapter {
 
             return {
               ...order,
-              currentPrice: market.price,
+              currentPrice: ticker.price,
               yieldEarned: parseFloat(grossYield.toFixed(2)),
               protocolFee: parseFloat(fee.toFixed(2)),
               netYield: parseFloat((grossYield - fee).toFixed(2)),
@@ -188,17 +200,15 @@ class MockAdapter implements ProtocolAdapter {
           }
           return order;
         });
-      }, 2500);
+      });
     }
   }
 
   async getMarkets(): Promise<Market[]> {
-    await delay(100);
     return this.markets;
   }
 
   async getMarket(id: string): Promise<Market | null> {
-    await delay(50);
     return this.markets.find((m) => m.id === id) ?? null;
   }
 
@@ -208,10 +218,9 @@ class MockAdapter implements ProtocolAdapter {
   }
 
   async getPriceHistory(id: string, days: number): Promise<PriceCandle[]> {
-    await delay(150);
-    const market = this.markets.find((m) => m.id === id);
-    if (!market) return [];
-    return generatePriceHistory(market.price, days);
+    const priceFeed = getPriceFeed();
+    const timeframe: SupportedTimeframe = days <= 1 ? "15m" : days <= 7 ? "1h" : days <= 30 ? "4h" : "1d";
+    return priceFeed.fetchHistoricalCandles(id, timeframe, Math.min(500, Math.max(100, days * 24)));
   }
 
   async createOrder(data: OrderFormData): Promise<Order> {

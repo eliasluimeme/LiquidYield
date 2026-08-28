@@ -31,7 +31,7 @@ export function MidnightStatement() {
           {/* Foreground Content Stack */}
           <div className="relative z-20 flex flex-col items-center text-center max-w-4xl mx-auto space-y-6 sm:space-y-10">
             {/* Pill Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full bg-violet-950/60 border border-violet-500/30 text-violet-300 text-xs font-mono font-bold tracking-widest uppercase shadow-md">
+            <div className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-1.5 rounded-full text-violet-300 text-xs font-mono font-bold tracking-widest uppercase shadow-md">
               <Sparkle size={13} weight="fill" className="text-violet-400" />
               <span>THE NEW SOLANA STANDARD</span>
             </div>

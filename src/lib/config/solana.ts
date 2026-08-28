@@ -11,7 +11,8 @@ import { clusterApiUrl } from "@solana/web3.js";
  * (Helius, Triton, QuickNode) to avoid public rate limits.
  */
 export const SOLANA_RPC_URL =
-  process.env.NEXT_PUBLIC_SOLANA_RPC_URL || clusterApiUrl("mainnet-beta");
+  process.env.NEXT_PUBLIC_SOLANA_RPC_URL ||
+  "https://api.mainnet-beta.solana.com";
 
 /** Solana network identifier */
 export const SOLANA_NETWORK = "mainnet-beta" as const;
@@ -22,5 +23,5 @@ export const USDC_MINT = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 /** USDC decimals */
 export const USDC_DECIMALS = 6;
 
-/** Auto-connect wallet on return visits */
-export const WALLET_AUTO_CONNECT = true;
+/** Auto-connect wallet on return visits disabled to ensure explicit user-initiated connections without duplicate race conditions */
+export const WALLET_AUTO_CONNECT = false;

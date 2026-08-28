@@ -1,9 +1,13 @@
 import { create } from "zustand";
 import type { MarketCategory } from "@/lib/protocol/types";
+import type { SupportedTimeframe } from "@/lib/services/price-feed";
 
-export type Timeframe = "15m" | "1h" | "4h" | "1d" | "1w";
-export type ChartType = "candles" | "area";
+export type Timeframe = SupportedTimeframe;
+export type ChartType = "candles" | "area" | "line" | "baseline" | "heikin-ashi";
+export type ScaleMode = "linear" | "logarithmic";
 export type MobileTab = "chart" | "trade" | "orders" | "markets";
+
+export type IndicatorKey = "volume" | "ema20" | "ema50" | "sma200" | "bollinger" | "rsi";
 
 interface UIState {
   // Selected market
@@ -24,6 +28,15 @@ interface UIState {
   setSelectedTimeframe: (tf: Timeframe) => void;
   chartType: ChartType;
   setChartType: (type: ChartType) => void;
+  scaleMode: ScaleMode;
+  setScaleMode: (mode: ScaleMode) => void;
+  isChartFullscreen: boolean;
+  setIsChartFullscreen: (full: boolean) => void;
+
+  // Chart Technical Indicators
+  indicators: Record<IndicatorKey, boolean>;
+  toggleIndicator: (key: IndicatorKey) => void;
+  setIndicator: (key: IndicatorKey, enabled: boolean) => void;
 
   // Order detail & selection
   selectedOrderId: string | null;
@@ -39,7 +52,7 @@ interface UIState {
   marketSearchQuery: string;
   setMarketSearchQuery: (query: string) => void;
 
-  // Wallet Modal UI (connection state is now driven by @solana/wallet-adapter-react)
+  // Wallet Modal UI
   isWalletModalOpen: boolean;
   setWalletModalOpen: (open: boolean) => void;
 }
@@ -57,10 +70,38 @@ export const useUIStore = create<UIState>((set) => ({
     set((state) => ({ isMarketSidebarOpen: !state.isMarketSidebarOpen })),
   setMarketSidebarOpen: (open) => set({ isMarketSidebarOpen: open }),
 
-  selectedTimeframe: "1d",
+  selectedTimeframe: "1h",
   setSelectedTimeframe: (tf) => set({ selectedTimeframe: tf }),
   chartType: "candles",
   setChartType: (type) => set({ chartType: type }),
+  scaleMode: "linear",
+  setScaleMode: (mode) => set({ scaleMode: mode }),
+  isChartFullscreen: false,
+  setIsChartFullscreen: (full) => set({ isChartFullscreen: full }),
+
+  // Default active indicators: Volume and EMA 20 active for pro trading aesthetic
+  indicators: {
+    volume: true,
+    ema20: true,
+    ema50: false,
+    sma200: false,
+    bollinger: false,
+    rsi: false,
+  },
+  toggleIndicator: (key) =>
+    set((state) => ({
+      indicators: {
+        ...state.indicators,
+        [key]: !state.indicators[key],
+      },
+    })),
+  setIndicator: (key, enabled) =>
+    set((state) => ({
+      indicators: {
+        ...state.indicators,
+        [key]: enabled,
+      },
+    })),
 
   selectedOrderId: null,
   setSelectedOrderId: (id) => set({ selectedOrderId: id }),
@@ -73,7 +114,6 @@ export const useUIStore = create<UIState>((set) => ({
   marketSearchQuery: "",
   setMarketSearchQuery: (query) => set({ marketSearchQuery: query }),
 
-  // Wallet modal is pure UI state — actual connection managed by wallet-adapter
   isWalletModalOpen: false,
   setWalletModalOpen: (open) => set({ isWalletModalOpen: open }),
 }));

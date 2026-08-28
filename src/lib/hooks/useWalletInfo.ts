@@ -61,25 +61,24 @@ export function useWalletInfo() {
       const lamports = await connection.getBalance(publicKey);
       setSolBalance(lamports / 1e9); // Convert lamports to SOL
 
-      // USDC balance via getTokenAccountsByOwner
+      // USDC balance via getParsedTokenAccountsByOwner
       try {
         const usdcMint = new PublicKey(USDC_MINT);
-        const tokenAccounts = await connection.getTokenAccountsByOwner(
+        const tokenAccounts = await connection.getParsedTokenAccountsByOwner(
           publicKey,
           { mint: usdcMint }
         );
 
         let totalUsdc = 0;
-        for (const account of tokenAccounts.value) {
-          // Parse the account data to extract the amount
-          // SPL Token account data: offset 64 = amount (u64, little-endian)
-          const data = account.account.data;
-          const amount = data.readBigUInt64LE(64);
-          totalUsdc += Number(amount) / Math.pow(10, USDC_DECIMALS);
+        for (const { account } of tokenAccounts.value) {
+          const uiAmount = account.data?.parsed?.info?.tokenAmount?.uiAmount;
+          if (typeof uiAmount === "number") {
+            totalUsdc += uiAmount;
+          }
         }
         setUsdcBalance(totalUsdc);
       } catch {
-        // Token account may not exist (user has 0 USDC)
+        // Token account may not exist yet or RPC query failed
         setUsdcBalance(0);
       }
     } catch (err) {
@@ -125,6 +124,7 @@ export function useWalletInfo() {
 
     // Available wallets
     wallets,
+    wallet,
 
     // Actions
     select,

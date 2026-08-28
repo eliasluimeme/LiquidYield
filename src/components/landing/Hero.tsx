@@ -3,7 +3,6 @@
 import Link from "next/link";
 import {
   ArrowUpRight,
-  Play,
   Sparkle,
   ShieldCheck,
   Lightning,
@@ -67,13 +66,22 @@ export function Hero() {
             </Link>
 
             <a
-              href="#platform-showcase"
+              href="https://x.com/LiquidYield"
+              target="_blank"
+              rel="noopener noreferrer"
               className="group w-full sm:w-auto inline-flex items-center justify-center gap-2.5 rounded-full liquid-glass text-[#0F172A] px-7 sm:px-9 py-3.5 sm:py-4 text-sm sm:text-base font-bold transition-all duration-300 hover:bg-white/90 hover:shadow-xl hover:scale-[1.03] active:scale-[0.96] overflow-hidden"
             >
-              <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-violet-100 flex items-center justify-center text-violet-600 group-hover:bg-violet-600 group-hover:text-white transition-all duration-300 shadow-2xs group-hover:scale-110">
-                <Play size={10} weight="fill" className="translate-x-[0.5px]" />
+              <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-slate-900 flex items-center justify-center text-white group-hover:bg-black group-hover:scale-110 transition-all duration-300 shadow-2xs shrink-0">
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current"
+                >
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
               </div>
-              <span className="group-hover:text-violet-950 transition-colors">Explore Platform</span>
+              <span className="group-hover:text-violet-950 transition-colors">Follow on X</span>
+              <ArrowUpRight size={15} weight="bold" className="text-slate-400 group-hover:text-violet-600 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200 shrink-0" />
             </a>
           </div>
 

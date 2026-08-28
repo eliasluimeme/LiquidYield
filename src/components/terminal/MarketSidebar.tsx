@@ -2,9 +2,11 @@
 
 import { useMarkets } from "@/lib/hooks/use-protocol";
 import { useUIStore } from "@/lib/stores/ui-store";
-import { formatPrice, formatPercent, formatCompactRaw } from "@/lib/utils/format";
-import { Flame, Star, Sparkle, MagnifyingGlass, Funnel } from "@phosphor-icons/react";
-import type { MarketCategory } from "@/lib/protocol/types";
+import { useLiveTicker } from "@/lib/hooks/use-live-prices";
+import { formatPrice, formatPercent } from "@/lib/utils/format";
+import { Flame, Star, MagnifyingGlass } from "@phosphor-icons/react";
+import type { MarketCategory, Market } from "@/lib/protocol/types";
+import { useState, useEffect, useRef } from "react";
 
 const CATEGORIES: { label: string; cat: MarketCategory; icon?: React.ElementType; color?: string }[] = [
   { label: "Trending", cat: "All", icon: Flame, color: "text-orange-400" },
@@ -57,6 +59,83 @@ const FEED_EVENTS = [
   },
 ];
 
+function MarketItem({
+  market,
+  isSelected,
+  onSelect,
+}: {
+  market: Market;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  const liveTicker = useLiveTicker(market.id);
+  const currentPrice = liveTicker?.price ?? market.price;
+  const currentChange24h = liveTicker?.change24h ?? market.change24h;
+  const pct = formatPercent(currentChange24h);
+
+  const prevPriceRef = useRef(currentPrice);
+  const [flash, setFlash] = useState<"up" | "down" | null>(null);
+
+  useEffect(() => {
+    if (currentPrice > prevPriceRef.current) {
+      setFlash("up");
+      const t = setTimeout(() => setFlash(null), 600);
+      return () => clearTimeout(t);
+    } else if (currentPrice < prevPriceRef.current) {
+      setFlash("down");
+      const t = setTimeout(() => setFlash(null), 600);
+      return () => clearTimeout(t);
+    }
+    prevPriceRef.current = currentPrice;
+  }, [currentPrice]);
+
+  return (
+    <button
+      onClick={onSelect}
+      className={`w-full flex items-center justify-between px-2.5 py-2 text-left transition-all cursor-pointer ${
+        isSelected
+          ? "bg-[#111319] border-l-2 border-[#10B981] text-white"
+          : "hover:bg-[#0C0D11] border-l-2 border-transparent text-zinc-300"
+      }`}
+    >
+      {/* Left: Avatar + Token Info */}
+      <div className="flex items-center gap-2 min-w-0">
+        <div className="w-5.5 h-5.5 rounded-full bg-[#16171E] border border-white/[0.08] flex items-center justify-center text-[9px] font-black text-zinc-200 shrink-0">
+          {market.baseToken.symbol.slice(0, 2)}
+        </div>
+
+        <div className="min-w-0 leading-tight">
+          <div className="text-xs font-bold text-white tracking-tight truncate">
+            {market.baseToken.name}
+          </div>
+          <div className="text-[9.5px] font-mono text-zinc-500">{market.symbol}</div>
+        </div>
+      </div>
+
+      {/* Right: Price + % Change + APY */}
+      <div className="text-right shrink-0 font-mono leading-tight">
+        <div
+          className={`text-xs font-bold transition-colors ${
+            flash === "up"
+              ? "text-emerald-400"
+              : flash === "down"
+              ? "text-rose-400"
+              : "text-white"
+          }`}
+        >
+          {formatPrice(currentPrice)}
+        </div>
+        <div className="flex items-center justify-end gap-1 pt-0.5">
+          <span className={`text-[9.5px] font-bold ${pct.className}`}>{pct.text}</span>
+          <span className="text-[8.5px] font-bold text-[#10B981]">
+            +{market.meteoraApy ?? 42.5}%
+          </span>
+        </div>
+      </div>
+    </button>
+  );
+}
+
 export function MarketSidebar() {
   const { data: markets } = useMarkets();
   const selectedMarketId = useUIStore((s) => s.selectedMarketId);
@@ -68,8 +147,7 @@ export function MarketSidebar() {
 
   const filtered = markets?.filter((m) => {
     const matchesSearch = m.symbol.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesCategory =
-      selectedCategory === "All" || m.category === selectedCategory;
+    const matchesCategory = selectedCategory === "All" || m.category === selectedCategory;
     return matchesSearch && matchesCategory;
   });
 
@@ -108,63 +186,24 @@ export function MarketSidebar() {
             />
             <input
               type="text"
-              placeholder="Search..."
+              placeholder="Search pairs..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#0E0F14] border border-white/[0.04] rounded pl-6 pr-2 py-0.5 text-[10px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/20"
+              className="w-full bg-[#0E0F14] border border-white/[0.04] rounded pl-6 pr-2 py-0.5 text-[10px] text-white placeholder:text-zinc-600 focus:outline-none focus:border-white/20 font-mono"
             />
           </div>
         </div>
 
         {/* Token List */}
         <div className="flex-1 overflow-y-auto divide-y divide-white/[0.03]">
-          {filtered?.map((market) => {
-            const pct = formatPercent(market.change24h);
-            const isSelected = market.id === selectedMarketId;
-
-            return (
-              <button
-                key={market.id}
-                onClick={() => setSelectedMarketId(market.id)}
-                className={`w-full flex items-center justify-between px-2.5 py-2 text-left transition-all cursor-pointer ${
-                  isSelected
-                    ? "bg-[#111319] border-l-2 border-[#10B981] text-white"
-                    : "hover:bg-[#0C0D11] border-l-2 border-transparent text-zinc-300"
-                }`}
-              >
-                {/* Left: Avatar + Token Info */}
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-5.5 h-5.5 rounded-full bg-[#16171E] border border-white/[0.08] flex items-center justify-center text-[9px] font-black text-zinc-200 shrink-0">
-                    {market.baseToken.symbol.slice(0, 2)}
-                  </div>
-
-                  <div className="min-w-0 leading-tight">
-                    <div className="text-xs font-bold text-white tracking-tight truncate">
-                      {market.baseToken.name}
-                    </div>
-                    <div className="text-[9.5px] font-mono text-zinc-500">
-                      {market.symbol}
-                    </div>
-                  </div>
-                </div>
-
-                {/* Right: MCap / Volume + % Change + APY */}
-                <div className="text-right shrink-0 font-mono leading-tight">
-                  <div className="text-xs font-bold text-white">
-                    {formatPrice(market.price)}
-                  </div>
-                  <div className="flex items-center justify-end gap-1 pt-0.5">
-                    <span className={`text-[9.5px] font-bold ${pct.className}`}>
-                      {pct.text}
-                    </span>
-                    <span className="text-[8.5px] font-bold text-[#10B981]">
-                      +{market.meteoraApy ?? 42.5}%
-                    </span>
-                  </div>
-                </div>
-              </button>
-            );
-          })}
+          {filtered?.map((market) => (
+            <MarketItem
+              key={market.id}
+              market={market}
+              isSelected={market.id === selectedMarketId}
+              onSelect={() => setSelectedMarketId(market.id)}
+            />
+          ))}
         </div>
       </div>
 
@@ -175,7 +214,7 @@ export function MarketSidebar() {
             <span className="w-1 h-1 rounded-full bg-[#10B981] animate-ping" />
             <span>Feed</span>
           </div>
-          <span className="text-[9px] text-zinc-600">Pinned</span>
+          <span className="text-[9px] text-zinc-600">Live Escrows</span>
         </div>
 
         <div className="flex-1 overflow-y-auto divide-y divide-white/[0.02] p-1 space-y-0.5">
@@ -195,7 +234,9 @@ export function MarketSidebar() {
                 <span className="text-zinc-600 text-[9px]">{event.time}</span>
               </div>
               <div className="flex items-center justify-between pl-2.5 text-zinc-400">
-                <span className="text-white font-medium">{event.amount} {event.token}</span>
+                <span className="text-white font-medium">
+                  {event.amount} {event.token}
+                </span>
                 <span className="text-[#10B981] font-semibold">{event.yieldStat}</span>
               </div>
             </div>

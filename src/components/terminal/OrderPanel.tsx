@@ -1,21 +1,27 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useUIStore } from "@/lib/stores/ui-store";
 import { useMarket, useYieldEstimate, useCreateOrder, useOrders } from "@/lib/hooks/use-protocol";
+import { useLiveTicker } from "@/lib/hooks/use-live-prices";
 import { formatPrice, formatUsd } from "@/lib/utils/format";
 import type { OrderSide, YieldStrategy } from "@/lib/protocol/types";
 import { Wallet } from "@phosphor-icons/react";
 import { useWalletInfo } from "@/lib/hooks/useWalletInfo";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 
 export function OrderPanel() {
   const selectedMarketId = useUIStore((s) => s.selectedMarketId);
   const setWalletModalOpen = useUIStore((s) => s.setWalletModalOpen);
+  const { setVisible: setWalletAdapterModalVisible } = useWalletModal();
 
   // Real wallet state from @solana/wallet-adapter-react
   const { connected, usdcBalance, solBalance } = useWalletInfo();
 
   const { data: market } = useMarket(selectedMarketId);
+  const liveTicker = useLiveTicker(selectedMarketId);
+  const currentPrice = liveTicker?.price ?? market?.price ?? 100;
+
   const { data: orders } = useOrders();
   const createOrder = useCreateOrder();
 
@@ -25,6 +31,14 @@ export function OrderPanel() {
   const [strategy, setStrategy] = useState<YieldStrategy>("meteora");
   const [expiryDays, setExpiryDays] = useState<number | null>(null);
   const [successTx, setSuccessTx] = useState<string | null>(null);
+
+  // Sync default target price when market switches
+  useEffect(() => {
+    if (currentPrice > 0) {
+      const discount = currentPrice * 0.9;
+      setTargetPrice(discount < 1 ? discount.toFixed(6) : discount.toFixed(2));
+    }
+  }, [selectedMarketId]);
 
   const parsedAmount = parseFloat(amount) || 0;
   const parsedPrice = parseFloat(targetPrice) || 0;
@@ -46,7 +60,7 @@ export function OrderPanel() {
     return 0;
   }, [parsedAmount, parsedPrice]);
 
-  const maxBalance = side === "buy" ? usdcBalance : (solBalance * (market?.price ?? 147));
+  const maxBalance = side === "buy" ? usdcBalance : (solBalance * currentPrice);
 
   const handlePercent = (pct: number) => {
     if (!connected) {
@@ -58,9 +72,9 @@ export function OrderPanel() {
   };
 
   const handleDipShortcut = (percentDrop: number) => {
-    if (!market) return;
-    const newPrice = (market.price * (1 - percentDrop / 100)).toFixed(2);
-    setTargetPrice(newPrice);
+    if (!currentPrice) return;
+    const newPrice = (currentPrice * (1 - percentDrop / 100));
+    setTargetPrice(newPrice < 1 ? newPrice.toFixed(6) : newPrice.toFixed(2));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {

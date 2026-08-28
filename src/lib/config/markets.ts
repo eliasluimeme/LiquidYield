@@ -69,7 +69,7 @@ export const TOKENS: Record<string, Token> = {
   INF: {
     symbol: "INF",
     name: "Infinity LST",
-    mint: "5oVNBeEEQvYi1x3ir8DeAYHGgxRhsP61wP28umYPx2t2",
+    mint: "5oVNBeEEQvYi1cX3ir8Dx5n1P7pdxydbGF2X4TxVusJm",
     decimals: 9,
     icon: "/tokens/inf.svg",
     coingeckoId: "sanctum-infinity",

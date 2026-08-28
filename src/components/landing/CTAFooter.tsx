@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { ArrowUpRight, Lightning, ShieldCheck } from "@phosphor-icons/react";
+import { LiquidDropLogo } from "@/components/brand/LiquidDropLogo";
 
 export function CTABlock() {
   return (
@@ -55,9 +56,7 @@ export function Footer() {
           {/* Brand Info */}
           <div className="sm:col-span-2 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-600 to-purple-500 flex items-center justify-center text-white shadow-xs">
-                <Lightning size={16} weight="fill" />
-              </div>
+              <LiquidDropLogo size={32} />
               <span className="text-xl font-bold tracking-tight text-white">
                 Liquid<span className="text-violet-400">Yield</span>
               </span>
@@ -65,9 +64,30 @@ export function Footer() {
             <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed max-w-sm font-normal">
               The high-performance smart limit order protocol on Solana. Transforming resting capital into yield-generating powerhouses.
             </p>
-            <div className="inline-flex items-center gap-1.5 text-xs text-zinc-500 font-mono">
+            {/* <div className="flex items-center gap-1.5 text-xs text-zinc-500 font-mono">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               <span>Solana Mainnet Engine</span>
+            </div> */}
+
+            {/* Social Links */}
+            <div className="pt-2 flex items-center gap-2.5">
+              <a
+                href="https://x.com/LiquidYield"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow LiquidYield on X"
+                className="group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/[0.06] hover:bg-white/[0.12] border border-white/10 hover:border-violet-500/40 text-zinc-300 hover:text-white transition-all duration-200 text-xs font-medium"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className="w-3.5 h-3.5 fill-current text-zinc-400 group-hover:text-white transition-colors"
+                >
+                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+                </svg>
+                <span>Follow on X</span>
+                <ArrowUpRight size={12} weight="bold" className="text-zinc-500 group-hover:text-violet-400 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200" />
+              </a>
             </div>
           </div>
 
@@ -169,6 +189,19 @@ export function Footer() {
             </span>
             <span className="hidden sm:inline">•</span>
             <span>Built on Solana</span>
+            <span className="hidden sm:inline">•</span>
+            <a
+              href="https://x.com/LiquidYield"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-zinc-300 transition-colors flex items-center gap-1.5 text-zinc-400"
+              aria-label="LiquidYield on X"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true" className="w-3 h-3 fill-current">
+                <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
+              </svg>
+              <span>@LiquidYield</span>
+            </a>
           </div>
         </div>
       </div>

@@ -3,18 +3,62 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
-  Lightning,
   ArrowLeft,
   Wallet,
   MagnifyingGlass,
   SidebarSimple,
   CaretDown,
 } from "@phosphor-icons/react";
+import { LiquidDropLogo } from "@/components/brand/LiquidDropLogo";
 import type { Market } from "@/lib/protocol/types";
 import { formatPrice, formatPercent, formatCompactRaw } from "@/lib/utils/format";
 import { useUIStore } from "@/lib/stores/ui-store";
 import { useMarkets } from "@/lib/hooks/use-protocol";
+import { useLiveTicker } from "@/lib/hooks/use-live-prices";
 import { useWalletInfo } from "@/lib/hooks/useWalletInfo";
+import { useWalletModal } from "@solana/wallet-adapter-react-ui";
+
+function NavSearchItem({
+  market,
+  isSelected,
+  onSelect,
+}: {
+  market: Market;
+  isSelected: boolean;
+  onSelect: () => void;
+}) {
+  const liveTicker = useLiveTicker(market.id);
+  const price = liveTicker?.price ?? market.price;
+  const change24h = liveTicker?.change24h ?? market.change24h;
+  const volume24h = liveTicker?.volume24h ?? market.volume24h;
+  const pct = formatPercent(change24h);
+
+  return (
+    <button
+      onClick={onSelect}
+      className={`w-full flex items-center justify-between px-2 py-1.5 rounded text-left transition-all cursor-pointer ${
+        isSelected ? "bg-white/10 text-white font-bold" : "hover:bg-white/5 text-zinc-400"
+      }`}
+    >
+      <div className="flex items-center gap-2">
+        <div className="w-4.5 h-4.5 rounded-full bg-[#1E2028] flex items-center justify-center text-[9px] font-bold text-zinc-300">
+          {market.baseToken.symbol.slice(0, 2)}
+        </div>
+        <div>
+          <div className="text-xs font-bold text-white leading-none">{market.symbol}</div>
+          <div className="text-[9.5px] text-zinc-500 pt-0.5 leading-none">
+            {market.baseToken.name} · Vol ${formatCompactRaw(volume24h)}
+          </div>
+        </div>
+      </div>
+
+      <div className="text-right">
+        <div className="text-xs font-bold">{formatPrice(price)}</div>
+        <div className={`text-[9.5px] font-medium ${pct.className}`}>{pct.text}</div>
+      </div>
+    </button>
+  );
+}
 
 export function TerminalNav({ market }: { market?: Market }) {
   const { data: markets } = useMarkets();
@@ -23,6 +67,7 @@ export function TerminalNav({ market }: { market?: Market }) {
   const isMarketSidebarOpen = useUIStore((s) => s.isMarketSidebarOpen);
   const toggleMarketSidebar = useUIStore((s) => s.toggleMarketSidebar);
   const setWalletModalOpen = useUIStore((s) => s.setWalletModalOpen);
+  const { setVisible: setWalletAdapterModalVisible } = useWalletModal();
 
   // Real wallet state from @solana/wallet-adapter-react
   const { connected, shortAddress, usdcBalance, walletIcon } = useWalletInfo();
@@ -71,16 +116,6 @@ export function TerminalNav({ market }: { market?: Market }) {
           className="flex items-center gap-2 group text-white hover:opacity-90 transition-opacity"
         >
           <ArrowLeft size={12} className="text-zinc-500 group-hover:-translate-x-0.5 transition-transform" />
-          
-          {/* Main Logo: Purple Liquid Sphere + Specular Glow */}
-          <div className="relative flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-tr from-violet-600 via-purple-600 to-indigo-500 text-white shadow-md ring-1.5 ring-white/30 group-hover:scale-105 transition-transform duration-200">
-            <Lightning size={12} weight="fill" />
-            <span className="pointer-events-none absolute top-0.5 left-0.5 w-1.5 h-0.5 rounded-full bg-white/70 rotate-[-25deg] blur-[0.2px]" />
-          </div>
-
-          <span className="text-sm font-black tracking-tight text-white drop-shadow-xs">
-            Liquid<span className="text-violet-400">Yield</span>
-          </span>
         </Link>
 
         <button
@@ -95,6 +130,17 @@ export function TerminalNav({ market }: { market?: Market }) {
         >
           <SidebarSimple size={13} weight="bold" />
         </button>
+
+        <Link
+          href="/"
+          className="flex items-center gap-2 group text-white hover:opacity-90 transition-opacity"
+        >
+          <LiquidDropLogo size={24} />
+
+          {/* <span className="text-sm font-black tracking-tight text-white drop-shadow-xs">
+            Liquid<span className="text-violet-400">Yield</span>
+          </span> */}
+        </Link>
       </div>
 
       {/* ── Center: Search Bar with ⌘K ── */}
@@ -106,7 +152,7 @@ export function TerminalNav({ market }: { market?: Market }) {
         >
           <div className="flex items-center gap-1.5 text-zinc-500 text-[11px]">
             <MagnifyingGlass size={11} />
-            <span>Search tokens or traders...</span>
+            <span>Search tokens or pairs...</span>
           </div>
           <kbd className="text-[9px] font-mono bg-white/[0.04] border border-white/[0.08] px-1 py-0.2 rounded text-zinc-400 font-medium">
             ⌘K
@@ -129,43 +175,17 @@ export function TerminalNav({ market }: { market?: Market }) {
             </div>
 
             <div className="max-h-56 overflow-y-auto space-y-0.5 pr-1">
-              {filteredMarkets?.map((m) => {
-                const isSelected = m.id === selectedMarketId;
-                const pct = formatPercent(m.change24h);
-                return (
-                  <button
-                    key={m.id}
-                    onClick={() => {
-                      setSelectedMarketId(m.id);
-                      setSearchModalOpen(false);
-                    }}
-                    className={`w-full flex items-center justify-between px-2 py-1.5 rounded text-left transition-all cursor-pointer ${
-                      isSelected
-                        ? "bg-white/10 text-white font-bold"
-                        : "hover:bg-white/5 text-zinc-400"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="w-4.5 h-4.5 rounded-full bg-[#1E2028] flex items-center justify-center text-[9px] font-bold text-zinc-300">
-                        {m.baseToken.symbol.slice(0, 2)}
-                      </div>
-                      <div>
-                        <div className="text-xs font-bold text-white leading-none">{m.symbol}</div>
-                        <div className="text-[9.5px] text-zinc-500 pt-0.5 leading-none">
-                          {m.baseToken.name} · Vol ${formatCompactRaw(m.volume24h)}
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="text-right">
-                      <div className="text-xs font-bold">{formatPrice(m.price)}</div>
-                      <div className={`text-[9.5px] font-medium ${pct.className}`}>
-                        {pct.text}
-                      </div>
-                    </div>
-                  </button>
-                );
-              })}
+              {filteredMarkets?.map((m) => (
+                <NavSearchItem
+                  key={m.id}
+                  market={m}
+                  isSelected={m.id === selectedMarketId}
+                  onSelect={() => {
+                    setSelectedMarketId(m.id);
+                    setSearchModalOpen(false);
+                  }}
+                />
+              ))}
             </div>
           </div>
         )}
@@ -178,7 +198,8 @@ export function TerminalNav({ market }: { market?: Market }) {
             {/* Connected: Cash Balance Display */}
             <div className="flex flex-col text-right leading-none">
               <span className="font-mono font-bold text-white text-[11px]">
-                ${usdcBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span className="text-zinc-500 font-normal text-[10px]">cash</span>
+                ${usdcBalance.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}{" "}
+                <span className="text-zinc-500 font-normal text-[10px]">cash</span>
               </span>
               <span
                 onClick={() => setWalletModalOpen(true)}

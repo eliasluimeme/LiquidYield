@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { List, X, Lightning, ArrowUpRight, Sparkle } from "@phosphor-icons/react";
+import { List, X, ArrowUpRight } from "@phosphor-icons/react";
+import { LiquidDropLogo } from "@/components/brand/LiquidDropLogo";
 
 export function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -15,13 +16,9 @@ export function Navbar() {
           {/* Top Meniscus Specular Refraction Glow */}
           <div className="pointer-events-none absolute top-0 inset-x-8 h-[1.5px] bg-gradient-to-r from-transparent via-white to-transparent opacity-95 z-20" />
 
-          {/* Left: Brand Logo with Liquid Sphere */}
+          {/* Left: Brand Logo with Liquid Drop */}
           <Link href="/" className="flex items-center gap-2.5 group relative z-20">
-            <div className="relative flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-tr from-violet-600 via-purple-600 to-indigo-500 text-white shadow-md ring-2 ring-white/60 group-hover:scale-105 transition-transform duration-300">
-              <Lightning size={16} weight="fill" />
-              {/* Micro specular orb glare */}
-              <span className="pointer-events-none absolute top-0.5 left-1 w-2.5 h-1.5 rounded-full bg-white/70 rotate-[-25deg] blur-[0.4px]" />
-            </div>
+            <LiquidDropLogo size={30} />
             <span className="text-base sm:text-lg font-black tracking-tight text-[#0F172A] drop-shadow-xs">
               Liquid<span className="text-violet-600">Yield</span>
             </span>
