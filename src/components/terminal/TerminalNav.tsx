@@ -16,7 +16,6 @@ import { useUIStore } from "@/lib/stores/ui-store";
 import { useMarkets } from "@/lib/hooks/use-protocol";
 import { useLiveTicker } from "@/lib/hooks/use-live-prices";
 import { useWalletInfo } from "@/lib/hooks/useWalletInfo";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 
 function NavSearchItem({
   market,
@@ -60,14 +59,13 @@ function NavSearchItem({
   );
 }
 
-export function TerminalNav({ market }: { market?: Market }) {
+export function TerminalNav() {
   const { data: markets } = useMarkets();
   const selectedMarketId = useUIStore((s) => s.selectedMarketId);
   const setSelectedMarketId = useUIStore((s) => s.setSelectedMarketId);
   const isMarketSidebarOpen = useUIStore((s) => s.isMarketSidebarOpen);
   const toggleMarketSidebar = useUIStore((s) => s.toggleMarketSidebar);
   const setWalletModalOpen = useUIStore((s) => s.setWalletModalOpen);
-  const { setVisible: setWalletAdapterModalVisible } = useWalletModal();
 
   // Real wallet state from @solana/wallet-adapter-react
   const { connected, shortAddress, usdcBalance, walletIcon } = useWalletInfo();

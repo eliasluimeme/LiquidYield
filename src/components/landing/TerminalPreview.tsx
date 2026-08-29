@@ -1,14 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Sparkle,
-  TrendUp,
-  ArrowsLeftRight,
-  ShieldCheck,
-  Lightning,
-} from "@phosphor-icons/react";
+import { ArrowUpRight, Sparkle } from "@phosphor-icons/react";
 import { BrowserFrame } from "@/components/presentation/BrowserFrame";
 
 export function TerminalPreview() {

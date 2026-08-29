@@ -90,6 +90,18 @@ export function BrowserFrame({
 
         {/* Right Actions */}
         <div className="hidden sm:flex items-center gap-2 text-xs text-zinc-400 shrink-0">
+          {badge && (
+            <span
+              className={clsx(
+                "text-[10px] font-mono px-2.5 py-0.5 rounded-full",
+                isDark
+                  ? "bg-white/[0.06] border border-white/10 text-zinc-400"
+                  : "bg-black/[0.04] border border-black/5 text-zinc-500"
+              )}
+            >
+              {badge}
+            </span>
+          )}
           <button
             type="button"
             className={clsx(

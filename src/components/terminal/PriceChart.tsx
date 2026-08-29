@@ -75,7 +75,7 @@ export function PriceChart({ marketId }: { marketId: string }) {
   const chartInstanceRef = useRef<IChartApi | null>(null);
 
   // Series refs
-  const priceSeriesRef = useRef<ISeriesApi<any> | null>(null);
+  const priceSeriesRef = useRef<ISeriesApi<"Candlestick" | "Area" | "Line" | "Baseline"> | null>(null);
   const currentChartTypeRef = useRef<ChartType | null>(null);
   const volumeSeriesRef = useRef<ISeriesApi<"Histogram"> | null>(null);
   const ema20SeriesRef = useRef<ISeriesApi<"Line"> | null>(null);
@@ -137,12 +137,11 @@ export function PriceChart({ marketId }: { marketId: string }) {
     if (liveTicker) {
       prevPriceRef.current = liveTicker.price;
     }
-  }, [liveTicker?.price]);
+  }, [liveTicker]);
 
   // Load historical candles on market or timeframe switch
   useEffect(() => {
     let isCancelled = false;
-    setIsLoading(true);
 
     const priceFeed = getPriceFeed();
     priceFeed

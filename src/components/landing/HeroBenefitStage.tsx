@@ -6,11 +6,8 @@ import {
   Lightning,
   Sparkle,
   ShieldCheck,
-  TrendUp,
   XCircle,
   CheckCircle,
-  Coins,
-  ArrowsLeftRight,
 } from "@phosphor-icons/react";
 
 interface MarketOption {

@@ -8,7 +8,6 @@ import { TerminalNav } from "@/components/terminal/TerminalNav";
 import { BottomTickerBar } from "@/components/terminal/BottomTickerBar";
 import { WalletModal } from "@/components/terminal/WalletModal";
 import { useUIStore, type MobileTab } from "@/lib/stores/ui-store";
-import { useMarket } from "@/lib/hooks/use-protocol";
 import {
   ChartLineUp,
   CurrencyDollar,
@@ -36,12 +35,11 @@ export function TerminalLayout() {
   const isMarketSidebarOpen = useUIStore((s) => s.isMarketSidebarOpen);
   const activeMobileTab = useUIStore((s) => s.activeMobileTab);
   const setActiveMobileTab = useUIStore((s) => s.setActiveMobileTab);
-  const { data: market } = useMarket(selectedMarketId);
 
   return (
     <div className="flex flex-col h-dvh bg-[#07080A] text-white overflow-hidden select-none font-sans">
       {/* ── 1. Top Navigation Bar ── */}
-      <TerminalNav market={market ?? undefined} />
+      <TerminalNav />
 
       {/* ── 2. Desktop 3-Column Workstation (lg+) ── */}
       <div className="hidden lg:flex flex-1 overflow-hidden min-h-0">
@@ -138,13 +136,12 @@ export function TerminalLayout() {
 }
 
 function MobileNavButton({
-  tab,
   label,
   icon: Icon,
   active,
   onClick,
 }: {
-  tab: MobileTab;
+  tab?: MobileTab;
   label: string;
   icon: React.ElementType;
   active: boolean;

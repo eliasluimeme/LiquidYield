@@ -69,7 +69,7 @@ export function SecuritySection() {
       <div className="mx-auto max-w-[1360px] px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-20">
         {/* Section Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3.5 sm:space-y-4 px-2">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-fulltext-violet-300 text-xs font-mono font-bold tracking-wider uppercase shadow-xs">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-violet-300 text-xs font-mono font-bold tracking-wider uppercase shadow-xs">
             <Sparkle size={13} weight="fill" className="text-violet-400" />
             <span>INSTITUTIONAL GRADE SECURITY</span>
           </div>

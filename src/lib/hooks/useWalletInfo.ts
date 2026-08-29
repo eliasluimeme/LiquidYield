@@ -3,7 +3,7 @@
 import { useEffect, useState, useCallback } from "react";
 import { useWallet, useConnection } from "@solana/wallet-adapter-react";
 import { PublicKey } from "@solana/web3.js";
-import { USDC_MINT, USDC_DECIMALS } from "@/lib/config/solana";
+import { USDC_MINT } from "@/lib/config/solana";
 
 /**
  * useWalletInfo
@@ -90,12 +90,15 @@ export function useWalletInfo() {
 
   // Re-fetch balances when wallet connects, disconnects, or publicKey changes
   useEffect(() => {
-    if (connected && publicKey) {
-      refreshBalances();
-    } else {
-      setSolBalance(0);
-      setUsdcBalance(0);
-    }
+    const timer = setTimeout(() => {
+      if (connected && publicKey) {
+        refreshBalances();
+      } else {
+        setSolBalance(0);
+        setUsdcBalance(0);
+      }
+    }, 0);
+    return () => clearTimeout(timer);
   }, [connected, publicKey, refreshBalances]);
 
   // Periodic balance refresh every 30 seconds while connected

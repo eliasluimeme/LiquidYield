@@ -18,10 +18,6 @@ export function useLiveTicker(marketId?: string) {
   );
 
   useEffect(() => {
-    if (marketId) {
-      setTicker(priceFeed.getCachedTicker(marketId));
-    }
-
     const unsubscribe = priceFeed.subscribeTickers((updatedTicker) => {
       if (!marketId || updatedTicker.marketId === marketId) {
         setTicker(updatedTicker);
@@ -46,14 +42,17 @@ export function useLiveCandles(
 ) {
   const priceFeed = getPriceFeed();
   const callbackRef = useRef(onCandleUpdate);
-  callbackRef.current = onCandleUpdate;
+
+  useEffect(() => {
+    callbackRef.current = onCandleUpdate;
+  }, [onCandleUpdate]);
 
   useEffect(() => {
     const unsubscribe = priceFeed.subscribeCandleStream(
       marketId,
       timeframe,
       (candle) => {
-        callbackRef.current(candle);
+        callbackRef.current?.(candle);
       }
     );
 

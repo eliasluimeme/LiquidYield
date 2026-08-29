@@ -4,14 +4,12 @@ import React, { useState, useEffect } from "react";
 import { motion } from "motion/react";
 import {
   Lightning,
-  Sparkle,
   ShieldCheck,
   TrendUp,
   Vault,
   CheckCircle,
   XCircle,
   Flame,
-  ArrowRight,
 } from "@phosphor-icons/react";
 
 interface PairConfig {

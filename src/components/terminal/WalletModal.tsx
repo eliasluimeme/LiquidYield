@@ -78,23 +78,30 @@ export function WalletModal() {
       let connectedSuccessfully = false;
 
       // 1. Try native provider first for maximum extension popup reliability
-      if (nameLower.includes("phantom") && typeof window !== "undefined") {
-        const phantomProvider = (window as any).phantom?.solana || (window as any).solana;
+      interface SolanaProvider {
+        isPhantom?: boolean;
+        isSolflare?: boolean;
+        connect: () => Promise<unknown>;
+      }
+      const win = typeof window !== "undefined" ? (window as unknown as { phantom?: { solana?: SolanaProvider }; solana?: SolanaProvider; solflare?: SolanaProvider }) : {};
+
+      if (nameLower.includes("phantom")) {
+        const phantomProvider = win.phantom?.solana || win.solana;
         if (phantomProvider?.isPhantom) {
           try {
             await phantomProvider.connect();
             connectedSuccessfully = true;
-          } catch (e: any) {
+          } catch (e: unknown) {
             console.warn("[WalletModal] Native phantom connect attempt:", e);
           }
         }
-      } else if (nameLower.includes("solflare") && typeof window !== "undefined") {
-        const solflareProvider = (window as any).solflare;
+      } else if (nameLower.includes("solflare")) {
+        const solflareProvider = win.solflare;
         if (solflareProvider?.isSolflare) {
           try {
             await solflareProvider.connect();
             connectedSuccessfully = true;
-          } catch (e: any) {
+          } catch (e: unknown) {
             console.warn("[WalletModal] Native solflare connect attempt:", e);
           }
         }
@@ -106,21 +113,22 @@ export function WalletModal() {
       }
 
       setWalletModalOpen(false);
-    } catch (err: any) {
-      console.warn("[WalletModal] Connection error:", err?.name, err?.message);
+    } catch (err: unknown) {
+      const errorObj = err as { code?: number; name?: string; message?: string } | undefined;
+      console.warn("[WalletModal] Connection error:", errorObj?.name, errorObj?.message);
       if (
-        err?.code === 4001 ||
-        err?.name === "WalletWindowClosedError" ||
-        err?.message?.includes("User rejected")
+        errorObj?.code === 4001 ||
+        errorObj?.name === "WalletWindowClosedError" ||
+        errorObj?.message?.includes("User rejected")
       ) {
         setErrorMessage("Connection cancelled by user");
       } else if (
-        err?.name === "WalletConnectionError" ||
-        err?.message?.includes("Unexpected error")
+        errorObj?.name === "WalletConnectionError" ||
+        errorObj?.message?.includes("Unexpected error")
       ) {
         setErrorMessage("Please unlock your Phantom extension in browser and try again");
       } else {
-        setErrorMessage(err?.message || "Failed to connect to wallet");
+        setErrorMessage(errorObj?.message || "Failed to connect to wallet");
       }
     } finally {
       setConnectingTo(null);

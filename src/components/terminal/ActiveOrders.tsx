@@ -12,14 +12,11 @@ import {
 } from "@/lib/utils/format";
 import type { Order, OrderStatus } from "@/lib/protocol/types";
 import { X, CheckCircle, CaretDown, Wallet } from "@phosphor-icons/react";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
-
 type ActiveOrderTab = "active" | "swaps" | "analytics";
 
 export function ActiveOrders() {
   const { data: orders, isLoading } = useOrders();
   const setWalletModalOpen = useUIStore((s) => s.setWalletModalOpen);
-  const { setVisible: setWalletAdapterModalVisible } = useWalletModal();
   const { connected: isWalletConnected } = useWalletInfo();
 
   const [activeTab, setActiveTab] = useState<ActiveOrderTab>("active");

@@ -108,47 +108,6 @@ let mockOrders: Order[] = [
 
 let orderCounter = 5;
 
-// ── Price simulation helpers ──
-function generatePriceHistory(basePrice: number, days: number): PriceCandle[] {
-  const candles: PriceCandle[] = [];
-  const now = Math.floor(Date.now() / 1000);
-  const candleInterval = 3600; // 1 hour candles
-  const totalCandles = Math.max(24, days * 24);
-  let currentPrice = basePrice * (0.85 + Math.random() * 0.1); // start lower
-
-  for (let i = totalCandles; i >= 0; i--) {
-    const time = now - i * candleInterval;
-    const volatility = basePrice * 0.015; // 1.5% per candle
-    const drift = (basePrice - currentPrice) * 0.002; // mean-revert toward base
-
-    const open = currentPrice;
-    const change1 = (Math.random() - 0.48) * volatility + drift;
-    const change2 = (Math.random() - 0.48) * volatility + drift;
-    const close = open + change1;
-    const high = Math.max(open, close) + Math.abs(change2) * 0.5;
-    const low = Math.min(open, close) - Math.abs(change2) * 0.5;
-    const volume = Math.floor(Math.random() * 500000 + 100000);
-
-    candles.push({
-      time,
-      open: Math.max(0.000001, open),
-      high: Math.max(0.000001, high),
-      low: Math.max(0.000001, low),
-      close: Math.max(0.000001, close),
-      volume,
-    });
-
-    currentPrice = close;
-  }
-
-  return candles;
-}
-
-function simulatePriceChange(basePrice: number): number {
-  const change = basePrice * (Math.random() - 0.498) * 0.003;
-  return Math.max(0.000001, basePrice + change);
-}
-
 import { getPriceFeed, type SupportedTimeframe } from "@/lib/services/price-feed";
 
 // ── Mock Adapter Implementation ──

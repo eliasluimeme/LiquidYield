@@ -3,8 +3,6 @@
 // Centralized RPC + token constants for wallet integration
 // ============================================================
 
-import { clusterApiUrl } from "@solana/web3.js";
-
 /**
  * Solana RPC endpoint.
  * Override with NEXT_PUBLIC_SOLANA_RPC_URL env var for premium RPCs

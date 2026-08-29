@@ -213,7 +213,6 @@ export function PixelCanvas({ colors, gap = 5, speed = 30 }: PixelCanvasProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const pixelsRef = useRef<Pixel[]>([]);
   const animationRef = useRef<number>(0);
-  const lastFrameRef = useRef(performance.now());
   const reducedMotionRef = useRef(false);
 
   const init = useCallback(() => {
@@ -343,9 +342,10 @@ export function PixelHero({
     const primary = getComputedStyle(div).color;
     document.body.removeChild(div);
     
-    setThemeColors([muted, muted, muted, muted, primary]);
-
-    const loadTimer = setTimeout(() => setIsLoaded(true), 50);
+    const loadTimer = setTimeout(() => {
+      setThemeColors([muted, muted, muted, muted, primary]);
+      setIsLoaded(true);
+    }, 50);
     return () => clearTimeout(loadTimer);
   }, []);
 

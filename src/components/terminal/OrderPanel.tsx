@@ -1,19 +1,17 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { useState, useMemo, useEffect, useRef } from "react";
 import { useUIStore } from "@/lib/stores/ui-store";
-import { useMarket, useYieldEstimate, useCreateOrder, useOrders } from "@/lib/hooks/use-protocol";
+import { useMarket, useCreateOrder, useOrders } from "@/lib/hooks/use-protocol";
 import { useLiveTicker } from "@/lib/hooks/use-live-prices";
-import { formatPrice, formatUsd } from "@/lib/utils/format";
+import { formatUsd } from "@/lib/utils/format";
 import type { OrderSide, YieldStrategy } from "@/lib/protocol/types";
 import { Wallet } from "@phosphor-icons/react";
 import { useWalletInfo } from "@/lib/hooks/useWalletInfo";
-import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 
 export function OrderPanel() {
   const selectedMarketId = useUIStore((s) => s.selectedMarketId);
   const setWalletModalOpen = useUIStore((s) => s.setWalletModalOpen);
-  const { setVisible: setWalletAdapterModalVisible } = useWalletModal();
 
   // Real wallet state from @solana/wallet-adapter-react
   const { connected, usdcBalance, solBalance } = useWalletInfo();
@@ -29,21 +27,26 @@ export function OrderPanel() {
   const [amount, setAmount] = useState("10000");
   const [targetPrice, setTargetPrice] = useState("120.00");
   const [strategy, setStrategy] = useState<YieldStrategy>("meteora");
-  const [expiryDays, setExpiryDays] = useState<number | null>(null);
+  const [expiryDays] = useState<number | null>(null);
   const [successTx, setSuccessTx] = useState<string | null>(null);
 
-  // Sync default target price when market switches
+  const prevMarketIdRef = useRef(selectedMarketId);
+
   useEffect(() => {
-    if (currentPrice > 0) {
-      const discount = currentPrice * 0.9;
-      setTargetPrice(discount < 1 ? discount.toFixed(6) : discount.toFixed(2));
+    if (prevMarketIdRef.current !== selectedMarketId) {
+      prevMarketIdRef.current = selectedMarketId;
+      if (currentPrice > 0) {
+        const discount = currentPrice * 0.9;
+        const timer = setTimeout(() => {
+          setTargetPrice(discount < 1 ? discount.toFixed(6) : discount.toFixed(2));
+        }, 0);
+        return () => clearTimeout(timer);
+      }
     }
-  }, [selectedMarketId]);
+  }, [selectedMarketId, currentPrice]);
 
   const parsedAmount = parseFloat(amount) || 0;
   const parsedPrice = parseFloat(targetPrice) || 0;
-
-  const { data: yieldEstimate } = useYieldEstimate(parsedAmount, strategy);
 
   const activeApy =
     strategy === "meteora"
